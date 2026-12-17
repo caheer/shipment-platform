@@ -2,6 +2,7 @@ package com.example.shipment.repository;
 
 import com.example.shipment.dto.shipment.ShipmentDetailsDto;
 import com.example.shipment.dto.shipment.ShipmentListDto;
+import com.example.shipment.dto.shipment.ShipmentStatusCountDto;
 import com.example.shipment.model.Shipment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +14,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -65,6 +67,15 @@ public interface ShipmentRepository extends JpaRepository<Shipment, UUID> {
     })
     @Query("select s from Shipment s where  s.shipmentId = :shipmentId")
     Optional<Shipment> findShipmentWithCustomerData(UUID shipmentId);
+
+    @Query("""
+    SELECT new com.example.shipment.dto.shipment.ShipmentStatusCountDto(
+        s.shipmentStatus, COUNT(s)
+    )
+    FROM Shipment s
+    GROUP BY s.shipmentStatus
+    """)
+    List<ShipmentStatusCountDto> countShipmentsByStatus();
 
 
 /*

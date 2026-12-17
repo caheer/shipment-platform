@@ -11,6 +11,8 @@ import com.example.shipment.repository.*;
 import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -172,7 +174,15 @@ public class ShipmentService {
 
     @Transactional
     public Page<ShipmentListDto> getShipmentListPage(int page, int size) {
-        return shipmentRepository.findShipmentList(PageRequest.of(page, size));
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "shipmentDateCreated")
+                        .and(Sort.by("shipmentId").ascending())
+        );
+
+        return shipmentRepository.findShipmentList(pageable);
     }
 
     @Transactional
