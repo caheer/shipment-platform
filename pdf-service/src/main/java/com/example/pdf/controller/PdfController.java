@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/pdf")
+@RequestMapping("/api")
 public class PdfController {
     private final PdfGenerationCoordinator coordinator;
     private final PdfJobRegistry registry;
@@ -24,28 +24,28 @@ public class PdfController {
         this.s3PdfStorageService = s3PdfStorageService;
     }
 
-    @PostMapping("/generatePdfAsync/{shipmentId}")
+    @PostMapping("/shipments/{shipmentId}/pdf-jobs")
     public UUID generatePdfAsync(@PathVariable UUID shipmentId) {
         return coordinator.startGenerationAsync(shipmentId);
     }
 
     // Existing endpoint retained for your current frontend.
-    @GetMapping("/status/{jobId}")
+    @GetMapping("/pdf-jobs/{jobId}/status")
     public PdfJobStatus getStatus(@PathVariable UUID jobId) {
         return registry.getStatus(jobId);
     }
 
-    @GetMapping("/jobs/{jobId}")
+    @GetMapping("/pdf-jobs/{jobId}")
     public PdfJobDto getJob(@PathVariable UUID jobId) {
         return registry.getJob(jobId);
     }
 
-    @GetMapping("/shipments/{shipmentId}/jobs")
+    @GetMapping("/shipments/{shipmentId}/pdf-jobs")
     public List<PdfJobDto> getShipmentJobs(@PathVariable UUID shipmentId) {
         return registry.findByShipmentId(shipmentId);
     }
 
-    @GetMapping("/download/{jobId}")
+    @GetMapping("/pdf-jobs/{jobId}/file")
     public ResponseEntity<byte[]> download(@PathVariable UUID jobId) {
         PdfJobDto job = registry.getJob(jobId);
 
@@ -65,7 +65,7 @@ public class PdfController {
                 .body(pdfBytes);
     }
 /*
-    @GetMapping("/download/{jobId}")
+    @GetMapping("/pdf-jobs/{jobId}/file")
     public ResponseEntity<Resource> download(@PathVariable UUID jobId) {
         PdfJobDto job = registry.getJob(jobId);
         if (job.status() != PdfJobStatus.COMPLETED || job.filePath() == null) {

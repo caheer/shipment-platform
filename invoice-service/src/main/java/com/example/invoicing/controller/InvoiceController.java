@@ -24,7 +24,7 @@ public class InvoiceController {
         this.invoiceService = invoiceService;
     }
 
-    @PostMapping("/createInvoice")
+    @PostMapping
     public ResponseEntity<InvoiceResponseDto> createInvoice(
             @RequestBody CreateInvoiceRequestDto request) {
 

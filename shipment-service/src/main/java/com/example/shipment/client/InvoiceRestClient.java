@@ -19,7 +19,7 @@ public class InvoiceRestClient {
 
     public InvoiceResponseDto createInvoice(CreateInvoiceRequestDto request) {
         return restClient.post()
-                .uri("/api/invoices/createInvoice")
+                .uri("/api/invoices")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()

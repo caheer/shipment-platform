@@ -52,13 +52,14 @@ Bootstrap CSS/JS loads from a CDN, so an Internet connection is needed for the s
 | shipment | `/api/shipments/{id}/pdf-data` | GET |
 | shipment | `/api/shipments/search` | GET (fixed criteria, logs results) |
 | shipment | `/api/internal/kafka/messages?message=...` | POST |
+| invoice | `/api/invoices` | POST (shipment-service client) |
 | invoice | `/api/invoices/search` | POST |
 | invoice | `/api/invoices/{invoiceId}` | GET |
 | invoice | `/api/invoices/{invoiceId}/taxes` (and other amount fields) | PATCH raw JSON number |
-| pdf | `/pdf/generatePdfAsync/{shipmentId}` | POST |
-| pdf | `/pdf/shipments/{shipmentId}/jobs` | GET |
-| pdf | `/pdf/jobs/{jobId}` | GET |
-| pdf | `/pdf/download/{jobId}` | GET |
+| pdf | `/api/shipments/{shipmentId}/pdf-jobs` | POST, GET |
+| pdf | `/api/pdf-jobs/{jobId}/status` | GET |
+| pdf | `/api/pdf-jobs/{jobId}` | GET |
+| pdf | `/api/pdf-jobs/{jobId}/file` | GET |
 | reports | `/api/reports/shipments`, `/api/reports/shipments/status-counts` | GET |
 | notifications | `/api/notifications` | GET |
 
