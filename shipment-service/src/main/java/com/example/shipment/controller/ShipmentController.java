@@ -12,7 +12,7 @@ import java.net.URI;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/shipment")
+@RequestMapping("/api/shipments")
 public class ShipmentController {
 
     private final ShipmentService shipmentService;
@@ -26,7 +26,7 @@ public class ShipmentController {
     public ResponseEntity<ShipmentDto> createShipment(
             @Valid @RequestBody ShipmentCreateDto dto) {
         ShipmentDto created = shipmentService.createShipment(dto);
-        URI location = URI.create("/getShipmentById/" + created.shipmentId());
+        URI location = URI.create("/api/shipments/" + created.shipmentId());
         return ResponseEntity.created(location).body(created);
     }
 
@@ -61,24 +61,24 @@ public class ShipmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/getShipmentById/{shipmentId}")
+    @GetMapping("/{shipmentId}")
     public ShipmentDetailsDto getShipmentById(@PathVariable UUID shipmentId) {
         return shipmentService.getShipmentById(shipmentId);
     }
 
-    @GetMapping("/getShipmentPdfDataByShipmentId/{shipmentId}")
+    @GetMapping("/{shipmentId}/pdf-data")
     public ShipmentPdfDataDto getShipmentPdfDataByShipmentId(@PathVariable UUID shipmentId) {
         return shipmentService.getShipmentPdfDataByShipmentId(shipmentId);
     }
 
     // POC for what can be returned to frontend as list of shipments
-    @GetMapping("/getShipmentListPage")
+    @GetMapping
     public Page<ShipmentListDto> getShipmentListPage(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
         return shipmentService.getShipmentListPage(page, size);
     }
 
     // POC for searching by criteria with JPA Criteria API
-    @GetMapping("/searchShipmentsByCriteria")
+    @GetMapping("/search")
     public void searchShipmentsByCriteria() {
         shipmentService.searchShipmentsByCriteria();
     }

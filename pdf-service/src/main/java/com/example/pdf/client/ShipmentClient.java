@@ -22,7 +22,7 @@ public class ShipmentClient {
 
     public ShipmentPdfDataDto getShipmentPdfDataByShipmentId(UUID shipmentId) {
         return restClient.get()
-                .uri("/shipment/getShipmentPdfDataByShipmentId/{shipmentId}", shipmentId)
+                .uri("/api/shipments/{shipmentId}/pdf-data", shipmentId)
                 .retrieve()
                 .body(ShipmentPdfDataDto.class);
     }

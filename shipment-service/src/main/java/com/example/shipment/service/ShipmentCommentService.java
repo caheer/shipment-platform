@@ -13,13 +13,13 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
-public class CommentService {
+public class ShipmentCommentService {
 
     private final ShipmentCommentRepository shipmentCommentRepository;
 
     private final ShipmentRepository shipmentRepository;
 
-    public CommentService(ShipmentCommentRepository shipmentCommentRepository, ShipmentRepository shipmentRepository) {
+    public ShipmentCommentService(ShipmentCommentRepository shipmentCommentRepository, ShipmentRepository shipmentRepository) {
         this.shipmentCommentRepository = shipmentCommentRepository;
         this.shipmentRepository = shipmentRepository;
     }
@@ -34,8 +34,10 @@ public class CommentService {
     }
 
     @Transactional
-    public void deleteShipmentComment(UUID commentId) {
-        ShipmentComment shipmentComment = shipmentCommentRepository.findById(commentId).orElseThrow(() -> new ShipmentCommentNotFoundException(commentId));
+    public void deleteShipmentComment(UUID shipmentId, UUID commentId) {
+        ShipmentComment shipmentComment = shipmentCommentRepository.findById(commentId)
+                .filter(comment -> shipmentId.equals(comment.getShipment().getShipmentId()))
+                .orElseThrow(() -> new ShipmentCommentNotFoundException(commentId));
         shipmentCommentRepository.delete(shipmentComment);
     }
 }
