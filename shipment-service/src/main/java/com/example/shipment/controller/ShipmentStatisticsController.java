@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "/statistics")
+@RequestMapping(path = "/api/shipments")
 public class ShipmentStatisticsController {
 
     private final ShipmentStatisticsService shipmentStatisticsService;
@@ -18,7 +18,7 @@ public class ShipmentStatisticsController {
         this.shipmentStatisticsService = shipmentStatisticsService;
     }
 
-    @GetMapping(path = "/getShipmentsCountByStatus")
+    @GetMapping(path = "/status-counts")
     public List<ShipmentStatusCountDto> getShipmentStatusCount() {
 
         return shipmentStatisticsService.getShipmentsStatusCount();

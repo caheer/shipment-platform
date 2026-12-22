@@ -4,7 +4,7 @@ import com.example.shipment.kafka.TestKafkaProducer;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/kafka")
+@RequestMapping("/api/internal/kafka")
 public class KafkaTestController {
 
     private final TestKafkaProducer producer;
@@ -13,7 +13,7 @@ public class KafkaTestController {
         this.producer = producer;
     }
 
-    @PostMapping("/send")
+    @PostMapping("/messages")
     public void send(@RequestParam String message) {
         producer.send(message);
     }
