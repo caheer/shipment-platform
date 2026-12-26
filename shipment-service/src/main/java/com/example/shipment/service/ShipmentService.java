@@ -9,6 +9,7 @@ import com.example.shipment.kafka.ShipmentStatusChangedEvent;
 import com.example.shipment.model.*;
 import com.example.shipment.repository.*;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,9 +33,11 @@ public class ShipmentService {
     private final CourierRepository courierRepository;
     private final LocationRepository locationRepository;
 
+    private final ShipmentNotificationService shipmentNotificationService;
+
     private static final long SHIPMENT_CREATED_EVENT_CODE = 4000000001L;
 
-    public ShipmentService(ShipmentRepository shipmentRepository, EventRepository eventRepository, ShipmentEventRepository shipmentEventRepository, ShipmentSearchByCriteriaRepository shipmentSearchByCriteriaRepository, EntityManager entityManager, ShipmentEventProducer shipmentEventProducer, ShipmentCommentRepository shipmentCommentRepository, CustomerRepository customerRepository, CourierRepository courierRepository, LocationRepository locationRepository) {
+    public ShipmentService(ShipmentRepository shipmentRepository, EventRepository eventRepository, ShipmentEventRepository shipmentEventRepository, ShipmentSearchByCriteriaRepository shipmentSearchByCriteriaRepository, EntityManager entityManager, ShipmentEventProducer shipmentEventProducer, ShipmentCommentRepository shipmentCommentRepository, CustomerRepository customerRepository, CourierRepository courierRepository, LocationRepository locationRepository, ShipmentNotificationService shipmentNotificationService) {
         this.shipmentRepository = shipmentRepository;
         this.eventRepository = eventRepository;
         this.shipmentEventRepository = shipmentEventRepository;
@@ -44,6 +47,7 @@ public class ShipmentService {
         this.customerRepository = customerRepository;
         this.courierRepository = courierRepository;
         this.locationRepository = locationRepository;
+        this.shipmentNotificationService = shipmentNotificationService;
     }
 
     @Transactional
@@ -234,5 +238,13 @@ public class ShipmentService {
                 shipment.getDestinationLocation().getLocationName(),
                 comments
         );
+    }
+
+    public void sendNotification(UUID shipmentId) {
+
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(EntityNotFoundException::new);
+
+        shipmentNotificationService.sendNotificationForShipment(shipment);
     }
 }

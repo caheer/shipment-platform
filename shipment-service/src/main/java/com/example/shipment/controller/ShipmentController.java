@@ -83,6 +83,11 @@ public class ShipmentController {
         shipmentService.searchShipmentsByCriteria();
     }
 
+    @PostMapping("/{shipmentId}/notifications")
+    public void sendNotification(@PathVariable UUID shipmentId) {
+        shipmentService.sendNotification(shipmentId);
+    }
+
 
 
 
