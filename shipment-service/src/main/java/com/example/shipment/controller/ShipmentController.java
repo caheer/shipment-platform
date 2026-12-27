@@ -84,9 +84,10 @@ public class ShipmentController {
     }
 
     @PostMapping("/{shipmentId}/notifications")
-    public void sendNotification(@PathVariable UUID shipmentId) {
-        shipmentService.sendNotification(shipmentId);
+    public void sendEmailNotification(@PathVariable UUID shipmentId) {
+        shipmentService.sendShipmentEmailNotification(shipmentId);
     }
+
 
 
 

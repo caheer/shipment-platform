@@ -4,7 +4,7 @@ import com.example.shipment.model.ShipmentStatus;
 
 import java.util.UUID;
 
-public record SendNotificationRequestDto(
+public record SendShimpentEmailNotificationRequestDto(
         UUID shipmentId,
         String shipmentName,
         ShipmentStatus shipmentStatus,

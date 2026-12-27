@@ -33,11 +33,11 @@ public class ShipmentService {
     private final CourierRepository courierRepository;
     private final LocationRepository locationRepository;
 
-    private final ShipmentNotificationService shipmentNotificationService;
+    private final ShipmentEmailNotificationService shipmentEmailNotificationService;
 
     private static final long SHIPMENT_CREATED_EVENT_CODE = 4000000001L;
 
-    public ShipmentService(ShipmentRepository shipmentRepository, EventRepository eventRepository, ShipmentEventRepository shipmentEventRepository, ShipmentSearchByCriteriaRepository shipmentSearchByCriteriaRepository, EntityManager entityManager, ShipmentEventProducer shipmentEventProducer, ShipmentCommentRepository shipmentCommentRepository, CustomerRepository customerRepository, CourierRepository courierRepository, LocationRepository locationRepository, ShipmentNotificationService shipmentNotificationService) {
+    public ShipmentService(ShipmentRepository shipmentRepository, EventRepository eventRepository, ShipmentEventRepository shipmentEventRepository, ShipmentSearchByCriteriaRepository shipmentSearchByCriteriaRepository, EntityManager entityManager, ShipmentEventProducer shipmentEventProducer, ShipmentCommentRepository shipmentCommentRepository, CustomerRepository customerRepository, CourierRepository courierRepository, LocationRepository locationRepository, ShipmentEmailNotificationService shipmentEmailNotificationService) {
         this.shipmentRepository = shipmentRepository;
         this.eventRepository = eventRepository;
         this.shipmentEventRepository = shipmentEventRepository;
@@ -47,7 +47,7 @@ public class ShipmentService {
         this.customerRepository = customerRepository;
         this.courierRepository = courierRepository;
         this.locationRepository = locationRepository;
-        this.shipmentNotificationService = shipmentNotificationService;
+        this.shipmentEmailNotificationService = shipmentEmailNotificationService;
     }
 
     @Transactional
@@ -240,11 +240,11 @@ public class ShipmentService {
         );
     }
 
-    public void sendNotification(UUID shipmentId) {
+    public void sendShipmentEmailNotification(UUID shipmentId) {
 
         Shipment shipment = shipmentRepository.findById(shipmentId)
-                .orElseThrow(EntityNotFoundException::new);
+                .orElseThrow(() -> new ShipmentNotFoundException(shipmentId));
 
-        shipmentNotificationService.sendNotificationForShipment(shipment);
+        shipmentEmailNotificationService.sendShimpentEmailNotification(shipment);
     }
 }
