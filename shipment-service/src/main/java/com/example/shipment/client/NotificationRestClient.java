@@ -1,14 +1,16 @@
 package com.example.shipment.client;
 
 import com.example.shipment.dto.notification.SendShimpentEmailNotificationRequestDto;
+import com.example.shipment.exception.NotificationClientException;
+import com.example.shipment.exception.NotificationCommunicationException;
+import com.example.shipment.exception.NotificationProcessingException;
+import com.example.shipment.exception.NotificationRejectedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.client.*;
 
 @Component
 public class NotificationRestClient {
@@ -26,29 +28,32 @@ public class NotificationRestClient {
                 .build();
     }
 
-    public void sendShimpentEmailNotification(SendShimpentEmailNotificationRequestDto request) {
+    public void sendShimpentEmailNotification(
+            SendShimpentEmailNotificationRequestDto request) {
 
         try {
-            ResponseEntity<Void> response = restClient.post()
+            restClient.post()
                     .uri("/api/notifications")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(request)
                     .retrieve()
                     .toBodilessEntity();
 
-            log.info("Response status: {}", response.getStatusCode());
-            log.info("Response headers: {}", response.getHeaders());
+        } catch (HttpClientErrorException e) {
+            throw new NotificationRejectedException(
+                    "Notification request rejected", e);
 
         } catch (HttpServerErrorException e) {
+            throw new NotificationProcessingException(
+                    "Notification service returned a server error", e);
 
-            log.error("Exception class: {}", e.getClass());
-            log.error("Response status: {}", e.getStatusCode());
-            log.error("Response headers: {}", e.getResponseHeaders());
-            log.error("Response body: {}", e.getResponseBodyAsString());
-            log.error("Exception message: {}", e.getMessage());
-            log.error("Exception cause: {}", e.getCause());
+        } catch (ResourceAccessException e) {
+            throw new NotificationCommunicationException(
+                    "Communication with notification service failed", e);
 
-            throw e;
+        } catch (RestClientException e) {
+            throw new NotificationClientException(
+                    "Unexpected notification client failure", e);
         }
     }
 

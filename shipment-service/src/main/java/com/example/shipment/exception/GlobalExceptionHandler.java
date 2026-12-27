@@ -1,6 +1,7 @@
 package com.example.shipment.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -28,5 +29,34 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(e.getMessage());
+    }
+
+
+    @ExceptionHandler(NotificationProcessingException.class)
+    public ProblemDetail handleNotificationProcessing(
+            NotificationProcessingException e) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_GATEWAY,
+                e.getMessage());
+
+        problem.setProperty("errorCode",
+                "NOTIFICATION_PROCESSING_FAILED");
+
+        return problem;
+    }
+
+    @ExceptionHandler(NotificationCommunicationException.class)
+    public ProblemDetail handleNotificationCommunication(
+            NotificationCommunicationException e) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                e.getMessage());
+
+        problem.setProperty("errorCode",
+                "NOTIFICATION_COMMUNICATION_FAILED");
+
+        return problem;
     }
 }
