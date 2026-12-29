@@ -9,7 +9,6 @@ import com.example.shipment.kafka.ShipmentStatusChangedEvent;
 import com.example.shipment.model.*;
 import com.example.shipment.repository.*;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -245,6 +244,6 @@ public class ShipmentService {
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new ShipmentNotFoundException(shipmentId));
 
-        shipmentEmailNotificationService.sendShimpentEmailNotification(shipment);
+        shipmentEmailNotificationService.sendShipmentEmailNotification(shipment);
     }
 }

@@ -1,9 +1,11 @@
 package com.example.shipment.service;
 
 import com.example.shipment.client.NotificationRestClient;
-import com.example.shipment.dto.notification.SendShimpentEmailNotificationRequestDto;
+import com.example.shipment.dto.notification.SendShipmentEmailNotificationRequestDto;
 import com.example.shipment.model.Shipment;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public class ShipmentEmailNotificationService {
@@ -15,12 +17,14 @@ public class ShipmentEmailNotificationService {
         this.notificationRestClient = notificationRestClient;
     }
 
-    public void sendShimpentEmailNotification(Shipment shipment) {
+    public void sendShipmentEmailNotification(Shipment shipment) {
 
-        SendShimpentEmailNotificationRequestDto sendShimpentEmailNotificationRequestDto = new SendShimpentEmailNotificationRequestDto(shipment.getShipmentId(),
+        SendShipmentEmailNotificationRequestDto sendShipmentEmailNotificationRequestDto = new SendShipmentEmailNotificationRequestDto(shipment.getShipmentId(),
                 shipment.getShipmentName(), shipment.getShipmentStatus(), shipment.getShipmentDescription());
 
-        notificationRestClient.sendShimpentEmailNotification(sendShimpentEmailNotificationRequestDto);
+        UUID idempotencyKey = UUID.randomUUID();
+
+        notificationRestClient.sendShipmentEmailNotification(sendShipmentEmailNotificationRequestDto, idempotencyKey);
 
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -27,10 +28,10 @@ public class NotificationController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> sendNotification(
+    public ResponseEntity<Void> sendNotification(@RequestHeader("Idempotency-Key") UUID idempotencyKey,
             @Valid @RequestBody SendNotificationRequestDto request) {
 
-        notificationService.sendNotification(request);
+        notificationService.sendNotification(request, idempotencyKey);
 
         return ResponseEntity.noContent().build();
     }

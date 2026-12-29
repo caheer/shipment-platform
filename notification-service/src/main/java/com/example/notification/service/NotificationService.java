@@ -1,27 +1,49 @@
 package com.example.notification.service;
 
 import com.example.notification.dto.SendNotificationRequestDto;
-import org.springframework.stereotype.Service;
+import com.example.notification.model.EmailNotificationRequest;
+import com.example.notification.model.NotificationStatus;
+import com.example.notification.repository.EmailNotificationRequestRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public class NotificationService {
 
+    private final EmailNotificationRequestRepository repository;
+
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
-    public void sendNotification(SendNotificationRequestDto request) {
+    public NotificationService(EmailNotificationRequestRepository repository) {
+        this.repository = repository;
+    }
 
-        log.info("Processing notification for shipment {}",
-                request.shipmentId());
+    public void sendNotification(
+            SendNotificationRequestDto request,
+            UUID idempotencyKey) {
 
-/*        log.info("Simulating email notification for shipment {} "
-                        + "with status {}",
-                request.shipmentName(),
-                request.shipmentStatus());
+        int inserted = repository.insertIfAbsent(
+                idempotencyKey,
+                request.shipmentId()
+        );
 
-        log.info("Notification processed successfully");*/
+        if (inserted == 0) {
+            log.info("Notification key already exists: {}", idempotencyKey);
+            return;
+        }
 
-        throw new IllegalStateException("Simulated notification failure");
+        // Simulate sending the email
+        log.info("Notification sent for shipment {}", request.shipmentId());
+
+        EmailNotificationRequest notificationRequest =
+                repository.findById(idempotencyKey)
+                        .orElseThrow();
+
+        notificationRequest.setStatus(NotificationStatus.COMPLETED);
+
+        repository.save(notificationRequest);
     }
 }
