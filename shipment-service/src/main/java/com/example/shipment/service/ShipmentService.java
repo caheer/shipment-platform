@@ -239,11 +239,13 @@ public class ShipmentService {
         );
     }
 
-    public void sendShipmentEmailNotification(UUID shipmentId) {
 
+
+    public void sendShipmentEmailNotification(UUID shipmentId) {
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new ShipmentNotFoundException(shipmentId));
 
-        shipmentEmailNotificationService.sendShipmentEmailNotification(shipment);
+        UUID idempotencyKey = UUID.randomUUID();
+        shipmentEmailNotificationService.sendShipmentEmailNotification(shipment, idempotencyKey);
     }
 }

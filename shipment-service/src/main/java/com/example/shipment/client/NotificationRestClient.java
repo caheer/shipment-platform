@@ -25,7 +25,7 @@ public class NotificationRestClient {
             RetryTemplate retryTemplate,
             @Value("${services.notification.base-url}") String baseUrl,
             @Value("${services.notification.connect-timeout}") Duration connectTimeout,
-            @Value("${services.notification.read-timeout}") Duration readTimeout ) {
+            @Value("${services.notification.read-timeout}") Duration readTimeout) {
         this.retryTemplate = retryTemplate;
 
         SimpleClientHttpRequestFactory factory =
@@ -61,27 +61,30 @@ public class NotificationRestClient {
                     .retrieve()
                     .toBodilessEntity();
 
+        } catch (HttpClientErrorException.Conflict | HttpClientErrorException.TooManyRequests e) {
+            throw new NotificationProcessingException("Notification service busy or rate-limited", e);
         } catch (HttpClientErrorException e) {
-            throw new NotificationRejectedException(
-                    "Notification request rejected", e);
-
+            throw new NotificationRejectedException("Notification request rejected", e);
         } catch (HttpServerErrorException e) {
-            throw new NotificationProcessingException(
-                    "Notification service returned a server error", e);
-
+            throw new NotificationProcessingException("Notification service returned a server error", e);
         } catch (ResourceAccessException e) {
-            if (e.getCause() instanceof SocketTimeoutException) {
-                throw new NotificationTimeoutException(
-                        "Notification service timed out", e);
+            if (hasCause(e, SocketTimeoutException.class)) {
+                throw new NotificationTimeoutException("Notification service timed out", e);
             }
-
-            throw new NotificationCommunicationException(
-                    "Communication with notification service failed", e);
-
-        } catch (RestClientException e) {
-            throw new NotificationClientException(
-                    "Unexpected notification client failure", e);
+            throw new NotificationCommunicationException("Communication with notification service failed", e);
         }
+    }
+
+    private static boolean hasCause(Throwable root, Class<? extends Throwable> target) {
+        Throwable current = root;
+        int depth = 0;
+        while (current != null && depth++ < 16) {
+            if (target.isInstance(current)) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
 }

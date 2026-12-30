@@ -17,14 +17,16 @@ public class ShipmentEmailNotificationService {
         this.notificationRestClient = notificationRestClient;
     }
 
-    public void sendShipmentEmailNotification(Shipment shipment) {
+    // ShipmentEmailNotificationService.java
+    public void sendShipmentEmailNotification(Shipment shipment, UUID idempotencyKey) {
+        SendShipmentEmailNotificationRequestDto request =
+                new SendShipmentEmailNotificationRequestDto(
+                        shipment.getShipmentId(),
+                        shipment.getShipmentName(),
+                        shipment.getShipmentStatus(),
+                        shipment.getShipmentDescription()
+                );
 
-        SendShipmentEmailNotificationRequestDto sendShipmentEmailNotificationRequestDto = new SendShipmentEmailNotificationRequestDto(shipment.getShipmentId(),
-                shipment.getShipmentName(), shipment.getShipmentStatus(), shipment.getShipmentDescription());
-
-        UUID idempotencyKey = UUID.randomUUID();
-
-        notificationRestClient.sendShipmentEmailNotification(sendShipmentEmailNotificationRequestDto, idempotencyKey);
-
+        notificationRestClient.sendShipmentEmailNotification(request, idempotencyKey);
     }
 }
