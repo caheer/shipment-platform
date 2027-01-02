@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -25,6 +26,9 @@ public class EmailNotificationRequest {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private NotificationStatus status;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
 
     // constructors, getters, setters
 }

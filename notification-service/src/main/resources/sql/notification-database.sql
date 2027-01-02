@@ -18,5 +18,8 @@ CREATE TABLE IF NOT EXISTS email_notification_requests (
     status VARCHAR(30) NOT NULL,
 
     CONSTRAINT chk_email_notification_request_status
-        CHECK (status IN ('PROCESSING', 'COMPLETED'))
+        CHECK (status IN ('PROCESSING', 'COMPLETED','FAILED'))
 );
+
+ALTER TABLE email_notification_requests
+    ADD COLUMN locked_until TIMESTAMP;
