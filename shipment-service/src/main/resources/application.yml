@@ -4,9 +4,15 @@ services:
   invoice:
     base-url: http://localhost:8082
   notification:
-    base-url: http://localhost:8084
-    connect-timeout: 2s
-    read-timeout: 5s
+    base-url: http://notification-service
+    connect-timeout: 1s
+    read-timeout: 5s        # strictly below the 30s lease[cite: 2]
+    retry:
+      max-retries: 2
+      delay: 500ms
+      multiplier: 2.0
+      max-delay: 2s
+      timeout: 15s          # overall retry budget < 30s lease[cite: 2]
 spring:
   application:
     name: shipment-service
