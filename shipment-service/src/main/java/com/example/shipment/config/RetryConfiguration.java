@@ -2,6 +2,7 @@ package com.example.shipment.config;
 
 import com.example.shipment.exception.NotificationCommunicationException;
 import com.example.shipment.exception.NotificationProcessingException;
+import com.example.shipment.exception.NotificationRejectedException;
 import com.example.shipment.exception.NotificationTimeoutException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +34,7 @@ public class RetryConfiguration {
                         NotificationCommunicationException.class,
                         NotificationProcessingException.class
                 )
+                .excludes(NotificationRejectedException.class)
                 .build();
 
         return new RetryTemplate(policy);
