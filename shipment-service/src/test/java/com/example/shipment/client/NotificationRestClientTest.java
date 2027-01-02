@@ -9,6 +9,7 @@ import com.example.shipment.exception.NotificationRejectedException;
 import com.example.shipment.exception.NotificationTimeoutException;
 import com.example.shipment.model.ShipmentStatus;
 import com.sun.net.httpserver.HttpServer;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,7 @@ class NotificationRestClientTest {
     private String baseUrl;
     private RetryTemplate retryTemplate;
     private NotificationRestClient client;
+    private CircuitBreaker circuitBreaker;
 
     private final AtomicInteger requestCount = new AtomicInteger();
     private final List<String> seenIdempotencyKeys = Collections.synchronizedList(new ArrayList<>());
@@ -42,6 +44,7 @@ class NotificationRestClientTest {
 
     @BeforeEach
     void setUp() throws IOException {
+        circuitBreaker = CircuitBreaker.ofDefaults("notificationService");
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/api/notifications", exchange -> {
             int attempt = requestCount.incrementAndGet();
@@ -83,6 +86,7 @@ class NotificationRestClientTest {
         client = new NotificationRestClient(
                 RestClient.builder(),
                 retryTemplate,
+                circuitBreaker,
                 baseUrl,
                 Duration.ofSeconds(1),
                 Duration.ofMillis(200)
@@ -182,6 +186,7 @@ class NotificationRestClientTest {
             this(new NotificationRestClient(
                     RestClient.builder(),
                     retryTemplate,
+                    CircuitBreaker.ofDefaults("notificationService"),
                     baseUrl,
                     Duration.ofMillis(200),
                     Duration.ofMillis(200)

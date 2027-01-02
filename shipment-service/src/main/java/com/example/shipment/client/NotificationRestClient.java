@@ -2,6 +2,7 @@ package com.example.shipment.client;
 
 import com.example.shipment.dto.notification.SendShipmentEmailNotificationRequestDto;
 import com.example.shipment.exception.*;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.retry.RetryTemplate;
 import org.springframework.http.MediaType;
@@ -17,16 +18,18 @@ import java.util.UUID;
 public class NotificationRestClient {
 
     private final RestClient restClient;
-
     private final RetryTemplate retryTemplate;
+    private final CircuitBreaker circuitBreaker;
 
     public NotificationRestClient(
             RestClient.Builder builder,
             RetryTemplate retryTemplate,
+            CircuitBreaker notificationCircuitBreaker,
             @Value("${services.notification.base-url}") String baseUrl,
             @Value("${services.notification.connect-timeout}") Duration connectTimeout,
             @Value("${services.notification.read-timeout}") Duration readTimeout) {
         this.retryTemplate = retryTemplate;
+        this.circuitBreaker = notificationCircuitBreaker;
 
         SimpleClientHttpRequestFactory factory =
                 new SimpleClientHttpRequestFactory();
@@ -44,8 +47,10 @@ public class NotificationRestClient {
             SendShipmentEmailNotificationRequestDto request,
             UUID idempotencyKey) {
 
-        retryTemplate.invoke(() ->
-                sendNotificationRequest(request, idempotencyKey));
+        Runnable retryableCall = () ->
+                retryTemplate.invoke(() -> sendNotificationRequest(request, idempotencyKey));
+
+        CircuitBreaker.decorateRunnable(circuitBreaker, retryableCall).run();
     }
 
     private void sendNotificationRequest(
